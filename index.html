@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi UTS Oseanografi Geologi 2026</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f4f7f9; margin: 0; padding: 20px; color: #333; line-height: 1.6; }
+        .container { background: #fff; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 900px; padding: 40px; margin: auto; box-sizing: border-box; }
+        .header-title { text-align: center; color: #0d6efd; font-size: 26px; font-weight: 800; margin-bottom: 5px; }
+        .header-subtitle { text-align: center; color: #6c757d; font-size: 14px; margin-bottom: 30px; border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .btn-outline { background: #fff; border: 2px solid #0d6efd; color: #0d6efd; padding: 15px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-outline:hover { background: #0d6efd; color: #fff; }
+        .btn-solid { background: #0d6efd; color: #white; border: none; padding: 15px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; color: white; transition: 0.3s; }
+        .btn-solid:hover { background: #0b5ed7; }
+        .btn-prev { background: #6c757d; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; }
+        .btn-finish { background: #198754; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .question-box { background: #f8fbff; border: 1px solid #ddecff; border-radius: 12px; padding: 25px; margin-bottom: 25px; font-size: 18px; font-weight: 600; }
+        .option-item { display: block; padding: 15px; border: 1px solid #dee2e6; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #f1f3f5; }
+        .option-item.selected { border-color: #0d6efd; background: #e7f1ff; font-weight: bold; }
+        .progress-container { background: #e9ecef; height: 8px; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { background: #0d6efd; height: 100%; width: 0%; transition: 0.3s; }
+        .review-card { border-left: 5px solid #0d6efd; background: #f8f9fa; padding: 20px; margin-bottom: 20px; border-radius: 5px; }
+        .review-card.wrong { border-left-color: #dc3545; background: #fff5f5; }
+        .essay-section { margin-top: 50px; padding-top: 30px; border-top: 3px solid #eee; }
+        .essay-card { background: #fff; border: 1px solid #eee; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .kunjaw { background: #e9f7ef; padding: 15px; border-radius: 8px; margin-top: 10px; color: #155724; font-size: 14px; border-left: 3px solid #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home-screen">
+    <div class="header-title">SIMULASI UTS OS2204</div>
+    <div class="header-subtitle">Oseanografi Geologi - FITB ITB</div>
+    <div class="grid-menu" id="menu-container"></div>
+    <button class="btn-solid" onclick="startQuiz('Semua Topik')">Mulai Semua Topik (Campuran)</button>
+</div>
+
+<div class="container" id="quiz-screen" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span id="cat-label" style="font-weight: bold; color: #0d6efd;">Kategori</span>
+        <span id="counter-label" style="color: #6c757d;">Soal 1/15</span>
+    </div>
+    <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+    <div class="question-box" id="q-text"></div>
+    <div id="options-container"></div>
+    <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+        <button class="btn-prev" id="prev-btn" onclick="move(-1)">Sebelumnya</button>
+        <button class="btn-finish" id="finish-btn" style="display:none;" onclick="finish()">Lihat Hasil</button>
+        <button class="btn-solid" id="next-btn" style="width: auto;" onclick="move(1)">Selanjutnya</button>
+    </div>
+</div>
+
+<div class="container" id="result-screen" style="display: none;">
+    <div class="header-title">HASIL SIMULASI</div>
+    <div id="score-box" style="text-align:center; font-size: 40px; font-weight: 800; color: #198754; margin: 20px 0;">0 / 0</div>
+    <div id="review-list"></div>
+    
+    <div class="essay-section">
+        <h2 style="color: #dc3545;">BANK SOAL ESSAY & KUNCI JAWABAN</h2>
+        <div id="essay-list"></div>
+    </div>
+    
+    <button class="btn-solid" onclick="location.reload()" style="margin-top: 40px;">Ulangi Simulasi</button>
+</div>
+
+<script>
+const dbPG = [
+    // PETA & NAVIGASI (15)
+    { k: "Peta & Navigasi", q: "Sistem proyeksi yang mempertahankan sudut dan bentuk disebut...", a: ["Conform", "Equivalent", "Equidistant", "Azimuthal"], c: "Conform" },
+    { k: "Peta & Navigasi", q: "Wilayah Indonesia berada pada zona UTM...", a: ["47-54 Timur", "47-54 Barat", "10-20 Utara", "90-100 Timur"], c: "47-54 Timur" },
+    { k: "Peta & Navigasi", q: "Datum vertikal internasional untuk peta navigasi adalah...", a: ["MSL", "LAT", "MHW", "HAT"], c: "LAT" },
+    { k: "Peta & Navigasi", q: "Alat navigasi penunjuk arah utara sejati adalah...", a: ["Magnetik Kompas", "Giro Kompas", "GPS", "Sextant"], c: "Giro Kompas" },
+    { k: "Peta & Navigasi", q: "Model matematika konversi bumi 3D ke peta 2D disebut...", a: ["Datum", "Geoid", "Proyeksi", "Eksagerasi"], c: "Proyeksi" },
+    { k: "Peta & Navigasi", q: "Proyeksi di mana lingkaran besar tampak garis lurus adalah...", a: ["Mercator", "Gnomonic", "Stereografik", "Lambert"], c: "Gnomonic" },
+    { k: "Peta & Navigasi", q: "Perbedaan utara geografis dan magnetik disebut...", a: ["Deviasi", "Deklinasi", "Variasi", "Inklinasi"], c: "Deklinasi" },
+    { k: "Peta & Navigasi", q: "Datum horizontal global sistem GPS adalah...", a: ["WGS84", "Bessel 1841", "DGN95", "NAD27"], c: "WGS84" },
+    { k: "Peta & Navigasi", q: "Lebar setiap zona UTM adalah...", a: ["3 derajat", "6 derajat", "10 derajat", "15 derajat"], c: "6 derajat" },
+    { k: "Peta & Navigasi", q: "Metode GNSS akurasi sentimeter adalah...", a: ["Absolute", "DGPS", "RTK", "Code Phase"], c: "RTK" },
+    { k: "Peta & Navigasi", q: "MSL digunakan sebagai referensi ketinggian di...", a: ["Laut", "Daratan", "Atmosfer", "Inti Bumi"], c: "Daratan" },
+    { k: "Peta & Navigasi", q: "Garis kedalaman yang sama di peta disebut...", a: ["Isobar", "Isobath", "Isoterm", "Isogonal"], c: "Isobath" },
+    { k: "Peta & Navigasi", q: "Pergeseran kutub magnetik per tahun sekitar...", a: ["0.02 detik", "1 detik", "5 detik", "10 detik"], c: "0.02 detik" },
+    { k: "Peta & Navigasi", q: "Penerbit peta laut nasional Indonesia adalah...", a: ["BMKG", "Pushidrosal & BIG", "LIPI", "BATAN"], c: "Pushidrosal & BIG" },
+    { k: "Peta & Navigasi", q: "Peta navigasi yang menunjukkan rute pelayaran disebut...", a: ["Topografi", "Bathymetric", "Charts", "Tematik"], c: "Charts" },
+
+    // BATIMETRI (15)
+    { k: "Batimetri", q: "Rumus dasar akustik kedalaman adalah...", a: ["d = v*t", "d = (v*t)/2", "d = v/t", "d = v+t"], c: "d = (v*t)/2" },
+    { k: "Batimetri", q: "Swath MBES biasanya mencapai ... kali kedalaman air.", a: ["1-2", "2-3", "4-5", "10"], c: "4-5" },
+    { k: "Batimetri", q: "Kalibrasi MBES pada kecepatan berbeda disebut...", a: ["Pitch", "Roll", "Latency", "Yaw"], c: "Latency" },
+    { k: "Batimetri", q: "Faktor dominan kecepatan suara di permukaan adalah...", a: ["Salinitas", "Temperatur", "Tekanan", "Densitas"], c: "Temperatur" },
+    { k: "Batimetri", q: "Alat citra samping dasar laut adalah...", a: ["SBES", "MBES", "Side Scan Sonar", "SVP"], c: "Side Scan Sonar" },
+    { k: "Batimetri", q: "Rata-rata kecepatan suara air laut adalah...", a: ["340 m/s", "1500 m/s", "3000 m/s", "4500 m/s"], c: "1500 m/s" },
+    { k: "Batimetri", q: "Kenaikan 1C suhu meningkatkan kec. suara sebesar...", a: ["1.3 m/s", "4.6 m/s", "10 m/s", "0.5 m/s"], c: "4.6 m/s" },
+    { k: "Batimetri", q: "Metode kedalaman tali pemberat disebut...", a: ["Lead Line", "Bar Check", "SVP", "LIDAR"], c: "Lead Line" },
+    { k: "Batimetri", q: "Kalibrasi SBES dengan pelat besi disebut...", a: ["Patch Test", "Bar Check", "SVP", "Tide"], c: "Bar Check" },
+    { k: "Batimetri", q: "Standar survei hidrografi internasional adalah...", a: ["ISO", "IHO SP-44", "UNESCO", "IMO"], c: "IHO SP-44" },
+    { k: "Batimetri", q: "Kec. suara meningkat jika salinitas...", a: ["Meningkat", "Menurun", "Tetap", "Nol"], c: "Meningkat" },
+    { k: "Batimetri", q: "Energi suara hilang karena jarak disebut...", a: ["Spreading Loss", "Absorption", "Scattering", "Refraction"], c: "Spreading Loss" },
+    { k: "Batimetri", q: "Simbol kemiringan batuan di peta geologi adalah...", a: ["Isobath", "Strike & Dip", "Fault", "Contour"], c: "Strike & Dip" },
+    { k: "Batimetri", q: "Kec. suara meningkat ... m/s tiap kedalaman 100m.", a: ["1.3", "1.7", "4.6", "10"], c: "1.7" },
+    { k: "Batimetri", q: "Alat ukur gerakan pitch/roll kapal adalah...", a: ["MRU", "GPS", "SVP", "ADCP"], c: "MRU" },
+
+    // CEKUNGAN SAMUDRA (15)
+    { k: "Cekungan Samudra", q: "Batas kerak dan mantel bumi disebut...", a: ["Gutenberg", "Moho", "Conrad", "Lehmann"], c: "Moho" },
+    { k: "Cekungan Samudra", q: "Samudra terbesar dan terdalam adalah...", a: ["Atlantik", "Pasifik", "Hindia", "Arktik"], c: "Pasifik" },
+    { k: "Cekungan Samudra", q: "Mantel bumi yang bersifat plastis disebut...", a: ["Litosfer", "Astenosfer", "Inti Luar", "Mesosfer"], c: "Astenosfer" },
+    { k: "Cekungan Samudra", q: "Palung Mariana ada di samudra...", a: ["Atlantik", "Pasifik", "Hindia", "Arktik"], c: "Pasifik" },
+    { k: "Cekungan Samudra", q: "Teori pembentukan bumi dari gas panas adalah...", a: ["Laplace", "Kuiper", "Big Bang", "Planetisimal"], c: "Laplace" },
+    { k: "Cekungan Samudra", q: "Dataran dasar laut yang sangat luas dan rata adalah...", a: ["Shelf", "Abyssal Plain", "MOR", "Trench"], c: "Abyssal Plain" },
+    { k: "Cekungan Samudra", q: "Pemekaran Samudra Hindia sekitar ... cm/th.", a: ["1-2", "6-7", "15", "25"], c: "6-7" },
+    { k: "Cekungan Samudra", q: "Logam utama penyusun inti bumi adalah...", a: ["Si-Al", "Si-Mg", "Fe-Ni", "Au-Pt"], c: "Fe-Ni" },
+    { k: "Cekungan Samudra", q: "Kerak benua didominasi batuan...", a: ["Basalt", "Granit", "Sedimen", "Gabro"], c: "Granit" },
+    { k: "Cekungan Samudra", q: "Sirkulasi panas mantel disebut arus...", a: ["Konduksi", "Konveksi", "Radiasi", "Adveksi"], c: "Konveksi" },
+    { k: "Cekungan Samudra", q: "Samudra terkecil di dunia adalah...", a: ["Arktik", "Hindia", "Atlantik", "Pasifik"], c: "Arktik" },
+    { k: "Cekungan Samudra", q: "Benua raksasa purba disebut...", a: ["Gondwana", "Laurasia", "Pangea", "Tethys"], c: "Pangea" },
+    { k: "Cekungan Samudra", q: "Siklus buka-tutup samudra disebut...", a: ["Siklus Rock", "Wilson Cycle", "Siklus Air", "Siklus Karbon"], c: "Wilson Cycle" },
+    { k: "Cekungan Samudra", q: "Usia kerak samudra tertua sekitar ... juta th.", a: ["50", "200", "1000", "4500"], c: "200" },
+    { k: "Cekungan Samudra", q: "Batuan basalt (samudra) bersifat...", a: ["Ringan", "Padat & Densitas Tinggi", "Kaya Silika", "Berongga"], c: "Padat & Densitas Tinggi" },
+
+    // TEKTONIK LEMPENG (15)
+    { k: "Tektonik Lempeng", q: "Penggagas Continental Drift 1912 adalah...", a: ["Ekman", "Wegener", "Hess", "Wilson"], c: "Wegener" },
+    { k: "Tektonik Lempeng", q: "Batas lempeng saling menjauh disebut...", a: ["Konvergen", "Divergen", "Transform", "Subduksi"], c: "Divergen" },
+    { k: "Tektonik Lempeng", q: "Pemekaran dasar laut terjadi di...", a: ["Trench", "MOR", "Shelf", "Island Arc"], c: "MOR" },
+    { k: "Tektonik Lempeng", q: "Masuknya lempeng ke bawah lempeng lain disebut...", a: ["Rifting", "Subduksi", "Kolisi", "Transform"], c: "Subduksi" },
+    { k: "Tektonik Lempeng", q: "Bukti Sea Floor Spreading adalah anomali magnetik yang...", a: ["Acak", "Simetris", "Searah", "Vertikal"], c: "Simetris" },
+    { k: "Tektonik Lempeng", q: "Sesar San Andreas adalah contoh batas...", a: ["Divergen", "Konvergen", "Transform", "Kolisi"], c: "Transform" },
+    { k: "Tektonik Lempeng", q: "Tebal rata-rata lempeng samudra adalah...", a: ["7-10 km", "35-40 km", "100 km", "250 km"], c: "7-10 km" },
+    { k: "Tektonik Lempeng", q: "Titik panas vulkanik di tengah lempeng disebut...", a: ["Island Arc", "Hot Spot", "MOR", "Rift Valley"], c: "Hot Spot" },
+    { k: "Tektonik Lempeng", q: "Gaya dorong di MOR disebut...", a: ["Slab Pull", "Ridge Push", "Trench Suction", "Convection"], c: "Ridge Push" },
+    { k: "Tektonik Lempeng", q: "Kepulauan Hawaii terbentuk karena...", a: ["Subduksi", "Hot Spot", "MOR", "Sesar"], c: "Hot Spot" },
+    { k: "Tektonik Lempeng", q: "Kerak benua lebih ... dari kerak samudra.", a: ["Tipis", "Tebal", "Padat", "Muda"], c: "Tebal" },
+    { k: "Tektonik Lempeng", q: "Litosfer terdiri dari kerak dan...", a: ["Seluruh Mantel", "Mantel Atas Kaku", "Inti", "Astenosfer"], c: "Mantel Atas Kaku" },
+    { k: "Tektonik Lempeng", q: "Himalaya terbentuk karena...", a: ["Subduksi", "Kolisi Benua-Benua", "Rifting", "Transform"], c: "Kolisi Benua-Benua" },
+    { k: "Tektonik Lempeng", q: "Kec. lempeng rata-rata adalah ... cm/th.", a: ["1-15 mm", "1-15 cm", "1-15 m", "1-15 km"], c: "1-15 cm" },
+    { k: "Tektonik Lempeng", q: "Zona gempa jalur penunjaman disebut zona...", a: ["Benioff", "Wegener", "Moro", "Gutenberg"], c: "Benioff" }
+];
+
+const dbEssay = [
+    { k: "Peta & Navigasi", q: "Jelaskan perbedaan Proyeksi Conform dan Equivalent!", j: "Conform mempertahankan bentuk/sudut (penting untuk navigasi), Equivalent mempertahankan luas area (penting untuk peta statistik/wilayah)." },
+    { k: "Peta & Navigasi", q: "Mengapa navigasi laut pakai LAT, bukan MSL?", j: "LAT adalah air terendah; kedalaman di peta jadi 'paling dangkal' sehingga kapal aman dari kandas. MSL adalah rata-rata, bisa jadi saat surut kedalaman lebih dangkal dari angka peta." },
+    { k: "Peta & Navigasi", q: "Apa itu Deklinasi Magnetik?", j: "Sudut antara Utara Sejati (Geografis) dan Utara Magnetik yang ditunjuk kompas. Nilainya berubah sesuai lokasi dan waktu." },
+    { k: "Batimetri", q: "Sebutkan 3 faktor fisis kec. suara air laut!", j: "Temperatur (dominan di permukaan), Salinitas, dan Tekanan (dominan di laut dalam)." },
+    { k: "Batimetri", q: "Apa fungsi Patch Test pada MBES?", j: "Kalibrasi orientasi transducer (Roll, Pitch, Yaw, Latency) terhadap sensor gerak agar posisi kedalaman akurat." },
+    { k: "Batimetri", q: "Jelaskan prinsip kerja Side Scan Sonar!", j: "Mengirim sinyal akustik ke samping untuk mencitrakan tekstur dasar laut. Objek menonjol menghasilkan bayangan akustik (hitam/kosong sinyal)." },
+    { k: "Cekungan Samudra", q: "Bandingkan Kerak Benua vs Samudra!", j: "Benua: Granitik, tebal (35km), kurang padat (2.7). Samudra: Basaltik, tipis (7km), lebih padat (3.0)." },
+    { k: "Cekungan Samudra", q: "Jelaskan fase Wilson Cycle!", j: "Siklus hidup samudra: Embryonic (Rift), Juvenile (Laut sempit), Mature (Samudra luas), Declining (Subduksi), Terminal (Menutup), Suturing (Pegunungan)." },
+    { k: "Cekungan Samudra", q: "Mengapa kerak samudra usianya muda (<200jt th)?", j: "Karena kerak samudra terus didaur ulang; terbentuk di MOR dan hancur/masuk kembali ke mantel di zona subduksi." },
+    { k: "Tektonik Lempeng", q: "Jelaskan mekanisme Sea Floor Spreading!", j: "Magma naik di MOR mendingin jadi kerak baru, mendorong kerak lama menjauh. Terbukti dengan simetri magnetik." },
+    { k: "Tektonik Lempeng", q: "Mana lebih kuat: Slab Pull atau Ridge Push?", j: "Slab Pull (gaya tarik lempeng tenggelam di subduksi) terbukti jauh lebih kuat menggerakkan lempeng dibanding dorongan di punggungan." },
+    { k: "Tektonik Lempeng", q: "Apa itu Hot Spot?", j: "Titik panas tetap di bawah litosfer yang menghasilkan vulkanisme di tengah lempeng. Contoh: Hawaii, yang membentuk deretan pulau seiring lempeng bergerak di atasnya." }
+];
+
+let aktif = [], cur = 0, ans = [];
+
+function init() {
+    const m = document.getElementById('menu-container');
+    const cats = [...new Set(dbPG.map(x => x.k))];
+    cats.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'btn-outline'; b.innerText = c;
+        b.onclick = () => start(c);
+        m.appendChild(b);
+    });
+}
+
+function start(k) {
+    aktif = k === 'Semua Topik' ? [...dbPG].sort(() => Math.random() - 0.5) : dbPG.filter(x => x.k === k);
+    cur = 0; ans = new Array(aktif.length).fill("");
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    render();
+}
+
+function render() {
+    const s = aktif[cur];
+    document.getElementById('cat-label').innerText = s.k;
+    document.getElementById('counter-label').innerText = `Soal ${cur + 1} / ${aktif.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / aktif.length) * 100}%`;
+    document.getElementById('q-text').innerText = s.q;
+    
+    const oc = document.getElementById('options-container'); oc.innerHTML = '';
+    s.a.forEach(opt => {
+        const d = document.createElement('div');
+        d.className = 'option-item' + (ans[cur] === opt ? ' selected' : '');
+        d.innerText = opt;
+        d.onclick = () => { ans[cur] = opt; render(); };
+        oc.appendChild(d);
+    });
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').style.display = cur === aktif.length - 1 ? 'none' : 'block';
+    document.getElementById('finish-btn').style.display = cur === aktif.length - 1 ? 'block' : 'none';
+}
+
+function move(n) { cur += n; render(); }
+
+function finish() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    let skor = 0;
+    const rl = document.getElementById('review-list'); rl.innerHTML = '';
+    aktif.forEach((s, i) => {
+        const benar = ans[i] === s.c;
+        if(benar) skor++;
+        rl.innerHTML += `<div class="review-card ${benar?'':'wrong'}">
+            <b>${i+1}. ${s.q}</b><br>
+            Jawaban: ${ans[i]||'Kosong'} ${benar?'(Benar)':'(Salah)'}<br>
+            Kunci: ${s.c}
+        </div>`;
+    });
+    document.getElementById('score-box').innerText = `${skor} / ${aktif.length}`;
+    
+    const el = document.getElementById('essay-list'); el.innerHTML = '';
+    dbEssay.forEach(e => {
+        el.innerHTML += `<div class="essay-card">
+            <b>[${e.k}] ${e.q}</b>
+            <div class="kunjaw"><b>Kunjaw:</b> ${e.j}</div>
+        </div>`;
+    });
+    window.scrollTo(0,0);
+}
+
+init();
+</script>
+</body>
+</html>
